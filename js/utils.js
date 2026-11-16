@@ -1,7 +1,5 @@
-///// petits outils communs aux 3 pages
+import { STATUSES, DEFAULT_STATUS } from './config.js'
 
-// lettres, chiffres et tirets, 1 à 39 caractères,
-// sans tiret au début ni à la fin
 const usernameRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/
 
 export function isValidUsername(username) {
@@ -9,7 +7,6 @@ export function isValidUsername(username) {
 }
 
 
-// texte par défaut quand l'API renvoie null, undefined ou une chaîne vide
 export function textOr(value, fallback) {
     if (value === null || value === undefined || value === "") {
         return fallback
@@ -34,7 +31,22 @@ export function formatDate(date) {
 }
 
 
-// transforme le code d'erreur de api.js en message lisible
+export function statusOrDefault(status) {
+    return STATUSES.includes(status) ? status : DEFAULT_STATUS
+}
+
+
+export function ratingOrDefault(rating) {
+    const value = Number(rating)
+
+    if (Number.isInteger(value) && value >= 1 && value <= 5) {
+        return value
+    }
+
+    return 0
+}
+
+
 export function githubErrorMessage(error) {
     if (error.message === "not_found") {
         return "Développeur introuvable."
