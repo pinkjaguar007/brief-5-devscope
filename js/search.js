@@ -1,5 +1,3 @@
-///// page recherche : valider le nom puis ouvrir profil.html
-
 import { isValidUsername } from './utils.js'
 
 const form = document.querySelector("#search-form")
@@ -24,7 +22,6 @@ form.addEventListener("submit", function (event) {
 })
 
 
-// cache l'erreur quand on retape
 input.addEventListener("input", function () {
     error.classList.add("hidden")
     input.classList.remove("border-red-500")
