@@ -1,13 +1,4 @@
-///// toutes les requêtes de l'application (GitHub et MockAPI)
-
-const GITHUB_API = "https://api.github.com"
-
-// collection MockAPI qui stocke la shortlist
-const MOCKAPI_URL = "https://6afaef45730c1d152f32c71a.mockapi.io/v1/candidates"
-
-// si l'adresse ci-dessus n'est pas renseignée, la shortlist passe en mode démo
-const DEMO_MODE = MOCKAPI_URL.includes("VOTRE-ID")
-const STORAGE_KEY = "devscope-candidates"
+import { GITHUB_API, MOCKAPI_URL, DEMO_MODE, STORAGE_KEY } from './config.js'
 
 
 export async function request(url, options = {}) {
@@ -25,11 +16,16 @@ export async function request(url, options = {}) {
         throw new Error("http_" + response.status)
     }
 
-    return response.json()
+    if (response.status === 204) return null
+
+    try {
+        return await response.json()
+    } catch (error) {
+        return null
+    }
 }
 
 
-///// API GitHub
 
 export function getUser(username) {
     return request(GITHUB_API + "/users/" + encodeURIComponent(username))
@@ -40,31 +36,116 @@ export function getRepos(username) {
 }
 
 
-///// API MockAPI (la shortlist)
+
+function newId() {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID()
+    }
+
+    return "candidate-" + Date.now() + "-" + Math.random().toString(16).slice(2)
+}
+
+
+function readDemoCandidates() {
+    const saved = localStorage.getItem(STORAGE_KEY)
+
+    if (saved === null) return []
+
+    let candidates
+
+    try {
+        candidates = JSON.parse(saved)
+    } catch (error) {
+        return []
+    }
+
+    if (!Array.isArray(candidates)) return []
+
+    let changed = false
+
+    candidates.forEach(function (candidate) {
+        if (candidate.id === undefined || candidate.id === null || candidate.id === "") {
+            candidate.id = newId()
+            changed = true
+        }
+    })
+
+    if (changed) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates))
+    }
+
+    return candidates
+}
+
+
+function writeDemoCandidates(candidates) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates))
+}
+
+
 
 export async function getCandidates() {
     if (DEMO_MODE) {
-        const saved = localStorage.getItem(STORAGE_KEY)
-
-        if (saved === null) return []
-
-        return JSON.parse(saved)
+        return readDemoCandidates()
     }
 
     return request(MOCKAPI_URL)
 }
 
+
 export async function addCandidate(candidate) {
     if (DEMO_MODE) {
-        const candidates = await getCandidates()
-        candidates.push(candidate)
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates))
-        return candidate
+        const candidates = readDemoCandidates()
+        const created = { ...candidate, id: candidate.id || newId() }
+        candidates.push(created)
+        writeDemoCandidates(candidates)
+        return created
     }
 
     return request(MOCKAPI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(candidate)
+    })
+}
+
+
+export async function updateCandidate(id, candidate) {
+    if (DEMO_MODE) {
+        const candidates = readDemoCandidates()
+        const index = candidates.findIndex(function (item) {
+            return String(item.id) === String(id)
+        })
+
+        if (index === -1) throw new Error("not_found")
+
+        candidates[index] = { ...candidates[index], ...candidate, id: candidates[index].id }
+        writeDemoCandidates(candidates)
+        return candidates[index]
+    }
+
+    return request(MOCKAPI_URL + "/" + encodeURIComponent(id), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(candidate)
+    })
+}
+
+
+export async function deleteCandidate(id) {
+    if (DEMO_MODE) {
+        const candidates = readDemoCandidates()
+        const remaining = candidates.filter(function (item) {
+            return String(item.id) !== String(id)
+        })
+
+        if (remaining.length === candidates.length) throw new Error("not_found")
+
+        writeDemoCandidates(remaining)
+        return null
+    }
+
+    return request(MOCKAPI_URL + "/" + encodeURIComponent(id), {
+        method: "DELETE"
     })
 }
