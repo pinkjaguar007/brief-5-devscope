@@ -1,7 +1,8 @@
-///// page profil : le développeur, ses dépôts et l'ajout à la shortlist
-
 import { getUser, getRepos, getCandidates, addCandidate } from './api.js'
 import { isValidUsername, textOr, formatDate, githubErrorMessage } from './utils.js'
+import { getCachedProfile, saveProfileCache } from './cache.js'
+import { showLoading, showError, show, hide } from './states.js'
+import { DEFAULT_STATUS } from './config.js'
 
 
 const searchForm = document.querySelector("#search-form")
@@ -12,6 +13,7 @@ const loading = document.querySelector("#loading")
 const errorBox = document.querySelector("#error")
 const errorMessage = document.querySelector("#error-message")
 const retryBtn = document.querySelector("#retry-btn")
+const cacheNotice = document.querySelector("#cache-notice")
 
 const profileSection = document.querySelector("#profile")
 const avatarBox = document.querySelector("#avatar-box")
@@ -28,6 +30,9 @@ const addBtn = document.querySelector("#add-btn")
 const addMessage = document.querySelector("#add-message")
 
 const reposSection = document.querySelector("#repos")
+const reposSearch = document.querySelector("#repos-search")
+const reposLanguage = document.querySelector("#repos-language")
+const reposCount = document.querySelector("#repos-count")
 const reposEmpty = document.querySelector("#repos-empty")
 const reposList = document.querySelector("#repos-list")
 
@@ -35,32 +40,45 @@ const reposList = document.querySelector("#repos-list")
 let currentUser = null
 let allRepos = []
 
-// nom lu dans l'adresse : profil.html?username=...
 const username = new URLSearchParams(window.location.search).get("username")
 
 
-///// états de la page (chargement / erreur)
 
-function showLoading() {
-    loading.classList.remove("hidden")
-    errorBox.classList.add("hidden")
-    profileSection.classList.add("hidden")
-    reposSection.classList.add("hidden")
+function showProfileLoading() {
+    showLoading(loading, errorBox)
+    hide(profileSection)
+    hide(reposSection)
+    hide(cacheNotice)
 }
 
 
-function showError(message, withRetry) {
-    loading.classList.add("hidden")
-    errorBox.classList.remove("hidden")
-    errorMessage.textContent = message
-    retryBtn.classList.toggle("hidden", !withRetry)
+function showProfileError(message, withRetry) {
+    showError(loading, errorBox, errorMessage, retryBtn, message, withRetry)
+    hide(profileSection)
+    hide(reposSection)
 }
 
 
-///// chargement du profil et des dépôts
 
-async function loadProfile(name) {
-    showLoading()
+async function loadProfile(name, forceNetwork) {
+    if (!forceNetwork) {
+        const cached = getCachedProfile(name)
+
+        if (cached !== null) {
+            currentUser = cached.user
+            allRepos = cached.repos
+
+            resetRepoFilters()
+            renderProfile(cached.user)
+            populateLanguages()
+            renderRepos()
+            show(cacheNotice)
+            checkShortlist(cached.user)
+            return
+        }
+    }
+
+    showProfileLoading()
 
     try {
         const [user, repos] = await Promise.all([
@@ -71,17 +89,20 @@ async function loadProfile(name) {
         currentUser = user
         allRepos = repos
 
+        saveProfileCache(name, user, repos)
+
+        resetRepoFilters()
         renderProfile(user)
+        populateLanguages()
         renderRepos()
         checkShortlist(user)
     } catch (error) {
-        showError(githubErrorMessage(error), error.message === "network")
+        showProfileError(githubErrorMessage(error), error.message === "network")
     }
 }
 
 
 function renderProfile(user) {
-    // l'avatar est créé en js pour ne pas avoir d'image vide dans le html
     const avatar = document.createElement("img")
     avatar.src = user.avatar_url
     avatar.alt = "Photo de profil de " + user.login
@@ -98,19 +119,18 @@ function renderProfile(user) {
     profileFollowing.textContent = textOr(user.following, 0)
     profileLink.href = user.html_url
 
-    // le bouton attend la vérification de la shortlist
     addBtn.disabled = true
     addBtn.textContent = "Vérification..."
-    addMessage.classList.add("hidden")
+    hide(addMessage)
 
     searchInput.value = user.login
-    loading.classList.add("hidden")
-    profileSection.classList.remove("hidden")
-    reposSection.classList.remove("hidden")
+    hide(loading)
+    hide(errorBox)
+    show(profileSection)
+    show(reposSection)
 }
 
 
-///// ajout à la shortlist (sans doublon)
 
 function candidateExists(candidates, login) {
     return candidates.some(function (candidate) {
@@ -130,7 +150,6 @@ async function checkShortlist(user) {
             addBtn.textContent = "Ajouter à la shortlist"
         }
     } catch (error) {
-        // pas bloquant : la vérification sera refaite au moment du clic
         addBtn.disabled = false
         addBtn.textContent = "Ajouter à la shortlist"
     }
@@ -142,7 +161,7 @@ addBtn.addEventListener("click", async function () {
 
     addBtn.disabled = true
     addBtn.textContent = "Ajout..."
-    addMessage.classList.add("hidden")
+    hide(addMessage)
 
     try {
         const candidates = await getCandidates()
@@ -161,7 +180,10 @@ addBtn.addEventListener("click", async function () {
             location: textOr(currentUser.location, ""),
             public_repos: currentUser.public_repos,
             followers: currentUser.followers,
-            added_at: new Date().toISOString()
+            added_at: new Date().toISOString(),
+            status: DEFAULT_STATUS,
+            rating: 0,
+            comment: ""
         }
 
         await addCandidate(candidate)
@@ -193,20 +215,83 @@ function showAddMessage(message, success) {
 }
 
 
-///// dépôts
+
+function resetRepoFilters() {
+    reposSearch.value = ""
+    reposLanguage.value = ""
+}
+
+
+function populateLanguages() {
+    const current = reposLanguage.value
+    const languages = [...new Set(
+        allRepos
+            .map(function (repo) { return repo.language })
+            .filter(function (language) { return Boolean(language) })
+    )].sort(function (a, b) {
+        return a.localeCompare(b)
+    })
+
+    reposLanguage.replaceChildren()
+
+    const allOption = document.createElement("option")
+    allOption.value = ""
+    allOption.textContent = "Tous les langages"
+    reposLanguage.appendChild(allOption)
+
+    languages.forEach(function (language) {
+        const option = document.createElement("option")
+        option.value = language
+        option.textContent = language
+        reposLanguage.appendChild(option)
+    })
+
+    if (languages.includes(current)) {
+        reposLanguage.value = current
+    }
+}
+
+
+function filterRepos() {
+    const query = reposSearch.value.trim().toLowerCase()
+    const language = reposLanguage.value
+
+    return allRepos.filter(function (repo) {
+        const matchesName = textOr(repo.name, "").toLowerCase().includes(query)
+        const matchesLanguage = language === "" || repo.language === language
+        return matchesName && matchesLanguage
+    })
+}
+
 
 function renderRepos() {
+    const filtered = filterRepos()
+
     reposList.replaceChildren()
 
-    allRepos.forEach(function (repo) {
+    filtered.forEach(function (repo) {
         reposList.appendChild(createRepoCard(repo))
     })
 
     if (allRepos.length === 0) {
         reposEmpty.textContent = "Aucun dépôt."
-        reposEmpty.classList.remove("hidden")
+        reposCount.textContent = ""
+        show(reposEmpty)
+        return
+    }
+
+    if (filtered.length === 0) {
+        reposEmpty.textContent = "Aucun dépôt ne correspond à la recherche."
+        show(reposEmpty)
     } else {
-        reposEmpty.classList.add("hidden")
+        hide(reposEmpty)
+    }
+
+    if (filtered.length === allRepos.length) {
+        reposCount.textContent = allRepos.length + (allRepos.length > 1 ? " dépôts" : " dépôt")
+    } else {
+        reposCount.textContent = filtered.length + " sur " + allRepos.length
+            + (allRepos.length > 1 ? " dépôts" : " dépôt")
     }
 }
 
@@ -255,7 +340,6 @@ function createRepoCard(repo) {
 }
 
 
-///// petite barre de recherche en haut de la page
 
 searchForm.addEventListener("submit", function (event) {
     event.preventDefault()
@@ -279,18 +363,30 @@ searchInput.addEventListener("input", function () {
 })
 
 
-retryBtn.addEventListener("click", function () {
-    if (username !== null && isValidUsername(username)) {
-        loadProfile(username)
+reposSearch.addEventListener("input", function () {
+    if (currentUser !== null) {
+        renderRepos()
+    }
+})
+
+reposLanguage.addEventListener("change", function () {
+    if (currentUser !== null) {
+        renderRepos()
     }
 })
 
 
-///// lancement de la page
+retryBtn.addEventListener("click", function () {
+    if (username !== null && isValidUsername(username)) {
+        loadProfile(username, true)
+    }
+})
+
+
 
 if (username === null || !isValidUsername(username)) {
-    showError("Nom d'utilisateur invalide.", false)
+    showProfileError("Nom d'utilisateur invalide.", false)
 } else {
     searchInput.value = username
-    loadProfile(username)
+    loadProfile(username, false)
 }
