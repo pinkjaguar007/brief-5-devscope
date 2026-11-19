@@ -62,6 +62,10 @@
                 </button>
             </div>
 
+            <p id="cache-notice" class="mt-3 hidden text-xs text-slate-500" role="status">
+                Profil affiché depuis le cache (moins de 10 minutes).
+            </p>
+
             <section id="profile" class="mt-6 hidden">
 
                 <div class="rounded border border-slate-200 bg-white p-5">
@@ -118,6 +122,24 @@
             <section id="repos" class="mt-8 hidden">
 
                 <h2 class="text-lg font-semibold text-slate-900">Dépôts</h2>
+
+                <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+                    <div class="flex-1">
+                        <label for="repos-search" class="sr-only">Rechercher un dépôt</label>
+                        <input type="search" id="repos-search" placeholder="Rechercher un dépôt" autocomplete="off"
+                            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="repos-language" class="sr-only">Filtrer par langage</label>
+                        <select id="repos-language"
+                            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none sm:w-48">
+                            <option value="">Tous les langages</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p id="repos-count" class="mt-2 text-xs text-slate-500" role="status"></p>
 
                 <p id="repos-empty" class="mt-6 hidden text-center text-sm text-slate-500"></p>
 
