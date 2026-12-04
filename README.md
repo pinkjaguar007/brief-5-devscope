@@ -29,7 +29,7 @@ Projet individuel réalisé pendant la formation web de **YouCode Safi**.
 
 ### Shortlist (`shortlist.html`)
 
-- Chargement des candidats depuis MockAPI (ou `localStorage` en mode démo).
+- Chargement des candidats depuis MockAPI.
 - Nombre total de candidats.
 - Recherche par nom ou login.
 - Tri par nom ou par date d'ajout.
@@ -63,23 +63,19 @@ Le projet utilise des modules ES6 (`import` / `export`), donc il faut le servir 
 npx serve
 ```
 
-## Configurer MockAPI
+## MockAPI
 
-L'application fonctionne en mode démo tant que l'adresse MockAPI n'est pas configurée. Dans ce mode, la shortlist est enregistrée dans le `localStorage` du navigateur.
-
-Pour utiliser la vraie API :
-
-1. Créer un compte sur [mockapi.io](https://mockapi.io).
-2. Créer un projet, puis une ressource nommée `candidates`.
-3. Ajouter les champs : `login`, `name`, `avatar_url`, `html_url`, `location`, `public_repos`, `followers`, `added_at`.
-4. Copier l'adresse de la collection, par exemple `https://xxxxx.mockapi.io/api/v1/candidates`.
-5. Remplacer `MOCKAPI_URL` dans `js/api.js` :
+La shortlist est stockée dans une collection MockAPI nommée `candidates`.
+Son adresse est définie dans `js/api.js` :
 
 ```js
-const MOCKAPI_URL = "https://xxxxx.mockapi.io/api/v1/candidates"
+const MOCKAPI_URL = "https://6afaef45730c1d152f32c71a.mockapi.io/v1/candidates"
 ```
 
-Dès que l'adresse ne contient plus `VOTRE-ID`, les candidats sont lus avec un `GET` et ajoutés avec un `POST`.
+- `GET` pour lire les candidats ;
+- `POST` pour en ajouter un.
+
+Champs de la collection : `login`, `name`, `avatar_url`, `html_url`, `location`, `public_repos`, `followers`, `added_at`.
 
 ## Les appels API
 

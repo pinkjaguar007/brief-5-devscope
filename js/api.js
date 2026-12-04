@@ -1,15 +1,10 @@
-///// toutes les requêtes de l'application (GitHub et MockAPI)
+// toutes les requêtes de l'application (GitHub et MockAPI)
 
 const GITHUB_API = "https://api.github.com"
-
-// collection MockAPI qui stocke la shortlist
 const MOCKAPI_URL = "https://6afaef45730c1d152f32c71a.mockapi.io/v1/candidates"
 
-// si l'adresse ci-dessus n'est pas renseignée, la shortlist passe en mode démo
-const DEMO_MODE = MOCKAPI_URL.includes("VOTRE-ID")
-const STORAGE_KEY = "devscope-candidates"
 
-
+// fonction de base : fetch + vérification du status
 export async function request(url, options = {}) {
     let response
 
@@ -29,8 +24,7 @@ export async function request(url, options = {}) {
 }
 
 
-///// API GitHub
-
+// API GitHub : le développeur et ses dépôts
 export function getUser(username) {
     return request(GITHUB_API + "/users/" + encodeURIComponent(username))
 }
@@ -40,28 +34,12 @@ export function getRepos(username) {
 }
 
 
-///// API MockAPI (la shortlist)
-
-export async function getCandidates() {
-    if (DEMO_MODE) {
-        const saved = localStorage.getItem(STORAGE_KEY)
-
-        if (saved === null) return []
-
-        return JSON.parse(saved)
-    }
-
+// API MockAPI : la shortlist
+export function getCandidates() {
     return request(MOCKAPI_URL)
 }
 
-export async function addCandidate(candidate) {
-    if (DEMO_MODE) {
-        const candidates = await getCandidates()
-        candidates.push(candidate)
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates))
-        return candidate
-    }
-
+export function addCandidate(candidate) {
     return request(MOCKAPI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
