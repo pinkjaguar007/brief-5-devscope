@@ -36,6 +36,7 @@
     <main id="main" class="flex-1 px-4 py-6">
         <div class="mx-auto w-full max-w-4xl">
 
+            <!-- [v1] recherche d'un développeur -->
             <form id="search-form" class="flex flex-col gap-2 sm:flex-row sm:items-start" novalidate>
                 <div class="flex-1">
                     <label for="search-input" class="sr-only">Nom d'utilisateur GitHub</label>
@@ -62,6 +63,7 @@
                 </button>
             </div>
 
+            <!-- [v2] message quand le profil vient du cache -->
             <p id="cache-notice" class="mt-3 hidden text-xs text-slate-500" role="status">
                 Profil affiché depuis le cache (moins de 10 minutes).
             </p>
@@ -123,6 +125,7 @@
 
                 <h2 class="text-lg font-semibold text-slate-900">Dépôts</h2>
 
+                <!-- [v2] recherche par nom + filtre par langage -->
                 <div class="mt-4 flex flex-col gap-2 sm:flex-row">
                     <div class="flex-1">
                         <label for="repos-search" class="sr-only">Rechercher un dépôt</label>
@@ -138,8 +141,6 @@
                         </select>
                     </div>
                 </div>
-
-                <p id="repos-count" class="mt-2 text-xs text-slate-500" role="status"></p>
 
                 <p id="repos-empty" class="mt-6 hidden text-center text-sm text-slate-500"></p>
 

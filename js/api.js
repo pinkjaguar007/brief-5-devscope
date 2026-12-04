@@ -1,6 +1,9 @@
-import { GITHUB_API, MOCKAPI_URL, DEMO_MODE, STORAGE_KEY } from './config.js'
+// [v1] l'adresses dyal les API
+import { GITHUB_API, MOCKAPI_URL } from './config.js'
 
 
+// [v1] request : kol l'appels kaydouzo mn hna
+// katdir fetch, katchecki response.ok, w kat7ewwel l'errors l codes sghar
 export async function request(url, options = {}) {
     let response
 
@@ -16,92 +19,33 @@ export async function request(url, options = {}) {
         throw new Error("http_" + response.status)
     }
 
+    // DELETE kayrje3 204 : bla data
     if (response.status === 204) return null
 
-    try {
-        return await response.json()
-    } catch (error) {
-        return null
-    }
+    return response.json()
 }
 
 
-
+// [v1] katjib l'profil dyal wa7ed mn GitHub (GET)
 export function getUser(username) {
     return request(GITHUB_API + "/users/" + encodeURIComponent(username))
 }
 
+
+// [v1] katjib les dépôts dyal wa7ed mn GitHub (GET)
 export function getRepos(username) {
     return request(GITHUB_API + "/users/" + encodeURIComponent(username) + "/repos?per_page=100&sort=updated")
 }
 
 
-
-function newId() {
-    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-        return crypto.randomUUID()
-    }
-
-    return "candidate-" + Date.now() + "-" + Math.random().toString(16).slice(2)
-}
-
-
-function readDemoCandidates() {
-    const saved = localStorage.getItem(STORAGE_KEY)
-
-    if (saved === null) return []
-
-    let candidates
-
-    try {
-        candidates = JSON.parse(saved)
-    } catch (error) {
-        return []
-    }
-
-    if (!Array.isArray(candidates)) return []
-
-    let changed = false
-
-    candidates.forEach(function (candidate) {
-        if (candidate.id === undefined || candidate.id === null || candidate.id === "") {
-            candidate.id = newId()
-            changed = true
-        }
-    })
-
-    if (changed) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates))
-    }
-
-    return candidates
-}
-
-
-function writeDemoCandidates(candidates) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates))
-}
-
-
-
-export async function getCandidates() {
-    if (DEMO_MODE) {
-        return readDemoCandidates()
-    }
-
+// [v1] katjib l'shortlist mn MockAPI (GET)
+export function getCandidates() {
     return request(MOCKAPI_URL)
 }
 
 
-export async function addCandidate(candidate) {
-    if (DEMO_MODE) {
-        const candidates = readDemoCandidates()
-        const created = { ...candidate, id: candidate.id || newId() }
-        candidates.push(created)
-        writeDemoCandidates(candidates)
-        return created
-    }
-
+// [v1] katzid candidat f MockAPI (POST)
+export function addCandidate(candidate) {
     return request(MOCKAPI_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -110,20 +54,8 @@ export async function addCandidate(candidate) {
 }
 
 
-export async function updateCandidate(id, candidate) {
-    if (DEMO_MODE) {
-        const candidates = readDemoCandidates()
-        const index = candidates.findIndex(function (item) {
-            return String(item.id) === String(id)
-        })
-
-        if (index === -1) throw new Error("not_found")
-
-        candidates[index] = { ...candidates[index], ...candidate, id: candidates[index].id }
-        writeDemoCandidates(candidates)
-        return candidates[index]
-    }
-
+// [v2] katbddel candidat f MockAPI (PUT)
+export function updateCandidate(id, candidate) {
     return request(MOCKAPI_URL + "/" + encodeURIComponent(id), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -132,19 +64,8 @@ export async function updateCandidate(id, candidate) {
 }
 
 
-export async function deleteCandidate(id) {
-    if (DEMO_MODE) {
-        const candidates = readDemoCandidates()
-        const remaining = candidates.filter(function (item) {
-            return String(item.id) !== String(id)
-        })
-
-        if (remaining.length === candidates.length) throw new Error("not_found")
-
-        writeDemoCandidates(remaining)
-        return null
-    }
-
+// [v2] kat7yed candidat mn MockAPI (DELETE)
+export function deleteCandidate(id) {
     return request(MOCKAPI_URL + "/" + encodeURIComponent(id), {
         method: "DELETE"
     })

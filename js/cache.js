@@ -1,20 +1,17 @@
+// [v2] l'cache dyal les profils : localStorage + 10 minutes
 import { CACHE_DURATION, CACHE_PREFIX } from './config.js'
 
 
+// [v2] smiya dyal l'clé f localStorage
 function cacheKey(username) {
     return CACHE_PREFIX + username.toLowerCase()
 }
 
 
+// [v2] kat9ra l'profil mn l'cache
+// ila ma kaynch wla 3da 3lih 10 min → katrje3 null
 export function getCachedProfile(username) {
-    const key = cacheKey(username)
-    let saved
-
-    try {
-        saved = localStorage.getItem(key)
-    } catch (error) {
-        return null
-    }
+    const saved = localStorage.getItem(cacheKey(username))
 
     if (saved === null) return null
 
@@ -23,35 +20,19 @@ export function getCachedProfile(username) {
     try {
         entry = JSON.parse(saved)
     } catch (error) {
-        localStorage.removeItem(key)
-        return null
-    }
-
-    const isValid = entry !== null
-        && typeof entry === "object"
-        && typeof entry.savedAt === "number"
-        && entry.user !== null
-        && typeof entry.user === "object"
-        && Array.isArray(entry.repos)
-
-    if (!isValid) {
-        localStorage.removeItem(key)
         return null
     }
 
     if (Date.now() - entry.savedAt >= CACHE_DURATION) {
-        localStorage.removeItem(key)
+        localStorage.removeItem(cacheKey(username))
         return null
     }
 
-    return {
-        user: entry.user,
-        repos: entry.repos,
-        savedAt: entry.savedAt
-    }
+    return entry
 }
 
 
+// [v2] kat7fed l'profil + les dépôts f l'cache
 export function saveProfileCache(username, user, repos) {
     const entry = {
         savedAt: Date.now(),
@@ -59,18 +40,5 @@ export function saveProfileCache(username, user, repos) {
         repos: repos
     }
 
-    try {
-        localStorage.setItem(cacheKey(username), JSON.stringify(entry))
-    } catch (error) {
-    }
-
-    return entry
-}
-
-
-export function clearProfileCache(username) {
-    try {
-        localStorage.removeItem(cacheKey(username))
-    } catch (error) {
-    }
+    localStorage.setItem(cacheKey(username), JSON.stringify(entry))
 }

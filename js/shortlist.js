@@ -1,9 +1,12 @@
+// [v1] page shortlist : liste dyal les candidats + recherche + tri
+// [v2] + statut, note, commentaire, modification (PUT) w suppression (DELETE)
+
 import { getCandidates, updateCandidate, deleteCandidate } from './api.js'
 import { textOr, formatDate, statusOrDefault, ratingOrDefault } from './utils.js'
-import { STATUSES } from './config.js'
 import { showLoading, showError, show, hide } from './states.js'
 
 
+// [v1] l'éléments dyal l'page
 const list = document.querySelector("#candidates-list")
 const loading = document.querySelector("#loading")
 const errorBox = document.querySelector("#error")
@@ -13,9 +16,9 @@ const empty = document.querySelector("#empty")
 const count = document.querySelector("#count")
 const searchInput = document.querySelector("#search-input")
 const sortSelect = document.querySelector("#sort-select")
-const statusTabs = document.querySelector("#status-tabs")
 const actionMessage = document.querySelector("#action-message")
 
+// [v2] fenêtre dyal modification
 const editDialog = document.querySelector("#edit-dialog")
 const editForm = document.querySelector("#edit-form")
 const editCandidate = document.querySelector("#edit-candidate")
@@ -27,24 +30,26 @@ const editSave = document.querySelector("#edit-save")
 const editCancel = document.querySelector("#edit-cancel")
 
 
+// [v1] state dyal l'page
 let candidates = null
 
-let statusFilter = ""
-
+// [v2] l'id dyal candidat li kanbddlo daba
 let editingId = null
 
+// [v2] les ids li 3ndhom requête f l'khdma (bach n9eflo l'boutons)
 const busyIds = new Set()
 
 
+// [v1] bayen loading w khwi l'liste
 function showShortlistLoading() {
     showLoading(loading, errorBox)
     hide(empty)
     hide(actionMessage)
     list.replaceChildren()
-    statusTabs.replaceChildren()
 }
 
 
+// [v1] katjib l'candidats mn MockAPI (GET)
 async function loadShortlist() {
     showShortlistLoading()
 
@@ -61,6 +66,7 @@ async function loadShortlist() {
 }
 
 
+// [v2] kat3mmer les valeurs par défaut (statut / note / commentaire)
 function normalizeCandidate(candidate) {
     return {
         ...candidate,
@@ -71,6 +77,7 @@ function normalizeCandidate(candidate) {
 }
 
 
+// [v1] date dyal l'ajout b milliseconds (bach n9edro n9arno)
 function addedTime(candidate) {
     if (!candidate.added_at) return 0
 
@@ -82,69 +89,27 @@ function addedTime(candidate) {
 }
 
 
+// [v1] katbddel l'compteur dyal l'candidats
 function updateCount() {
     const total = candidates.length
     count.textContent = total + (total > 1 ? " candidats" : " candidat")
 }
 
 
-
-function renderStatusTabs() {
-    const counts = candidates.reduce(function (totals, candidate) {
-        totals[candidate.status] = (totals[candidate.status] || 0) + 1
-        return totals
-    }, {})
-
-    const options = [{ value: "", label: "Tous", total: candidates.length }]
-
-    STATUSES.forEach(function (status) {
-        options.push({
-            value: status,
-            label: status,
-            total: counts[status] || 0
-        })
-    })
-
-    statusTabs.replaceChildren()
-
-    options.forEach(function (option) {
-        const button = document.createElement("button")
-        const selected = option.value === statusFilter
-
-        button.type = "button"
-        button.setAttribute("role", "tab")
-        button.setAttribute("aria-selected", String(selected))
-        button.textContent = option.label + " (" + option.total + ")"
-        button.className = selected
-            ? "rounded-full border border-slate-900 bg-slate-900 px-3 py-1 text-sm text-white"
-            : "rounded-full border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:bg-slate-100"
-
-        button.addEventListener("click", function () {
-            statusFilter = option.value
-            renderCandidates()
-        })
-
-        statusTabs.appendChild(button)
-    })
-}
-
-
+// [v1] kat3red l'candidats : filtre (recherche) + tri + cartes
 function renderCandidates() {
     if (candidates === null) return
 
     updateCount()
-    renderStatusTabs()
 
     const search = searchInput.value.trim().toLowerCase()
     const sort = sortSelect.value
 
     const results = candidates.filter(function (candidate) {
-        const matchesStatus = statusFilter === "" || candidate.status === statusFilter
         const name = textOr(candidate.name, "").toLowerCase()
         const login = textOr(candidate.login, "").toLowerCase()
-        const matchesSearch = name.includes(search) || login.includes(search)
 
-        return matchesStatus && matchesSearch
+        return name.includes(search) || login.includes(search)
     })
 
     results.sort(function (a, b) {
@@ -171,16 +136,7 @@ function renderCandidates() {
         empty.textContent = "Aucun candidat."
         show(empty)
     } else if (results.length === 0) {
-        if (search !== "" && statusFilter !== "") {
-            empty.textContent = "Aucun résultat pour cette recherche et ce statut."
-        } else if (search !== "") {
-            empty.textContent = "Aucun résultat."
-        } else if (statusFilter !== "") {
-            empty.textContent = "Aucun candidat avec ce statut."
-        } else {
-            empty.textContent = "Aucun résultat."
-        }
-
+        empty.textContent = "Aucun résultat."
         show(empty)
     } else {
         hide(empty)
@@ -190,18 +146,22 @@ function renderCandidates() {
 }
 
 
+// [v2] couleur dyal badge 7asb l'statut
 function statusBadgeClass(status) {
     if (status === "Entretien") return "border-blue-200 bg-blue-50 text-blue-700"
     if (status === "Retenu") return "border-green-200 bg-green-50 text-green-700"
     if (status === "Refusé") return "border-red-200 bg-red-50 text-red-700"
+
     return "border-slate-200 bg-slate-100 text-slate-700"
 }
 
 
+// [v1] katbni carte dyal candidat
+// [v2] + badge statut, note, commentaire, boutons Modifier / Supprimer
 function createCandidateCard(candidate) {
     const card = document.createElement("article")
     card.className = "rounded border border-slate-200 bg-white p-4"
-    card.dataset.id = candidate.id === undefined || candidate.id === null ? "" : String(candidate.id)
+    card.dataset.id = String(candidate.id)
 
     const top = document.createElement("div")
     top.className = "flex items-start gap-3"
@@ -311,7 +271,7 @@ function createCandidateCard(candidate) {
 }
 
 
-
+// [v2] 9fel / 7el l'boutons dyal l'fenêtre
 function setFormBusy(busy) {
     editSave.disabled = busy
     editCancel.disabled = busy
@@ -319,11 +279,10 @@ function setFormBusy(busy) {
 }
 
 
+// [v2] 9fel / 7el l'boutons dyal carte wa7da
 function setCardBusy(id, busy) {
-    const key = String(id)
-
     Array.from(list.children).forEach(function (card) {
-        if (card.dataset.id === key) {
+        if (card.dataset.id === String(id)) {
             card.querySelectorAll("button").forEach(function (button) {
                 button.disabled = busy
             })
@@ -332,26 +291,22 @@ function setCardBusy(id, busy) {
 }
 
 
+// [v2] error f l'fenêtre
 function showEditError(message) {
     editError.textContent = message
     show(editError)
 }
 
 
+// [v2] kat7el l'fenêtre dyal modification
 function openEdit(candidate) {
-    if (candidate.id === undefined || candidate.id === null || candidate.id === "") {
-        showActionMessage("Candidat introuvable.", "error")
-        return
-    }
-
     editingId = String(candidate.id)
 
     editCandidate.textContent = textOr(candidate.name, candidate.login)
         + " (@" + textOr(candidate.login, "inconnu") + ")"
-    editStatus.value = statusOrDefault(candidate.status)
 
-    const rating = ratingOrDefault(candidate.rating)
-    editRating.value = String(rating === 0 ? 3 : rating)
+    editStatus.value = statusOrDefault(candidate.status)
+    editRating.value = String(ratingOrDefault(candidate.rating) || 3)
     editComment.value = textOr(candidate.comment, "")
 
     editError.textContent = ""
@@ -362,6 +317,7 @@ function openEdit(candidate) {
 }
 
 
+// [v2] submit dyal l'fenêtre : PUT l MockAPI
 editForm.addEventListener("submit", async function (event) {
     event.preventDefault()
 
@@ -378,27 +334,11 @@ editForm.addEventListener("submit", async function (event) {
     }
 
     const candidate = candidates[index]
-    const status = statusOrDefault(editStatus.value)
-    const rating = ratingOrDefault(editRating.value)
-    const comment = editComment.value.trim()
-
-    if (rating < 1) {
-        showEditError("La note doit être comprise entre 1 et 5.")
-        return
-    }
-
     const payload = {
-        login: candidate.login,
-        name: candidate.name,
-        avatar_url: candidate.avatar_url,
-        html_url: candidate.html_url,
-        location: textOr(candidate.location, ""),
-        public_repos: textOr(candidate.public_repos, 0),
-        followers: textOr(candidate.followers, 0),
-        added_at: candidate.added_at,
-        status: status,
-        rating: rating,
-        comment: comment
+        ...candidate,
+        status: statusOrDefault(editStatus.value),
+        rating: ratingOrDefault(editRating.value),
+        comment: editComment.value.trim()
     }
 
     busyIds.add(id)
@@ -409,11 +349,7 @@ editForm.addEventListener("submit", async function (event) {
     try {
         const updated = await updateCandidate(id, payload)
 
-        candidates[index] = normalizeCandidate({
-            ...candidate,
-            ...payload,
-            ...(updated || {})
-        })
+        candidates[index] = normalizeCandidate(updated || payload)
 
         editDialog.close()
         renderCandidates()
@@ -434,17 +370,16 @@ editForm.addEventListener("submit", async function (event) {
 })
 
 
+// [v2] Annuler / Escape
 editCancel.addEventListener("click", function () {
     editDialog.close()
 })
-
 
 editDialog.addEventListener("cancel", function (event) {
     if (editSave.disabled) {
         event.preventDefault()
     }
 })
-
 
 editDialog.addEventListener("close", function () {
     editingId = null
@@ -453,13 +388,8 @@ editDialog.addEventListener("close", function () {
 })
 
 
-
+// [v2] suppression : confirmation + DELETE
 async function handleDelete(candidate) {
-    if (candidate.id === undefined || candidate.id === null || candidate.id === "") {
-        showActionMessage("Candidat introuvable.", "error")
-        return
-    }
-
     const id = String(candidate.id)
 
     if (busyIds.has(id)) return
@@ -503,6 +433,7 @@ async function handleDelete(candidate) {
 }
 
 
+// [v2] message dyal succès / error f l'3ola dyal l'liste
 function showActionMessage(message, tone) {
     actionMessage.textContent = message
     show(actionMessage)
@@ -519,7 +450,7 @@ function showActionMessage(message, tone) {
 }
 
 
-
+// [v1] recherche + tri : ghir f l'mémoire, bla requête
 searchInput.addEventListener("input", function () {
     if (candidates !== null) {
         renderCandidates()
@@ -537,5 +468,5 @@ retryBtn.addEventListener("click", function () {
 })
 
 
-
+// [v1] lancement dyal l'page
 loadShortlist()

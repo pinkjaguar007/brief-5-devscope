@@ -57,17 +57,6 @@ En tant que développeur, je veux marquer la version 1 avec un tag Git, planifie
 - Créer l'epic Jira et les tickets.
 - Mettre à jour le README et taguer la version 2 (`v2.0.0`).
 
-## BONUS
-
-À faire seulement quand tous les tickets obligatoires fonctionnent.
-
-- Onglets de filtre par statut et nombre de candidats par statut (`reduce`). **Fait.**
-- Annuler une suppression pendant 5 secondes (`setTimeout` / `clearTimeout`).
-- Page `comparer.html?u1=...&u2=...` avec deux profils chargés avec `Promise.all`.
-- Statistiques d'un profil : total des étoiles, langage le plus utilisé, répartition en barres.
-- Tri des dépôts (étoiles, date, nom) et pagination par 6.
-- Réécrire les requêtes avec Axios et une instance `axios.create`.
-
 ## Messages de commit utilisés
 
 ```text
@@ -80,7 +69,7 @@ feat(cache): mettre les profils en cache dix minutes
 feat(profil): ajouter la recherche et le filtre des dépôts
 feat(profil): filtrer les dépôts et utiliser le cache
 feat(shortlist): modifier et supprimer un candidat
-feat(shortlist): finaliser les actions et les onglets
+feat(shortlist): finaliser les actions
 docs: documenter la v2 et planifier Jira
 ```
 

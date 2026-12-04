@@ -6,7 +6,7 @@ Projet individuel réalisé pendant la formation web de **YouCode Safi**.
 
 ## Liens
 
-- Démo : https://pinkjaguar007.github.io/brief-5/
+- Démo : https://pinkjaguar007.github.io/brief-5-devscope/
 - Jira : lien à ajouter
 
 ## Versions
@@ -45,13 +45,12 @@ git checkout v1.0.0
 
 ### Shortlist (`shortlist.html`)
 
-- Chargement des candidats depuis MockAPI (ou `localStorage` en mode démo).
+- Chargement des candidats depuis MockAPI.
 - Nombre total de candidats.
 - Recherche par nom ou login.
 - Tri par nom ou par date d'ajout.
 - **Statut** du candidat : À contacter, Entretien, Retenu, Refusé.
 - **Note sur 5** et **commentaire** affichés sur chaque carte.
-- **Onglets de filtre par statut** avec le nombre de candidats par statut (`reduce`).
 - Bouton **Modifier** : fenêtre avec statut, note et commentaire, puis mise à jour de la carte sans recharger la page (`PUT`).
 - Bouton **Supprimer** : confirmation, puis retrait de la liste et du compteur (`DELETE`).
 - Boutons désactivés pendant une modification ou une suppression.
@@ -102,9 +101,9 @@ npx serve
 
 ## Configurer MockAPI
 
-L'application fonctionne en mode démo tant que l'adresse MockAPI n'est pas configurée. Dans ce mode, la shortlist est enregistrée dans le `localStorage` du navigateur.
+L'application utilise une collection MockAPI pour la shortlist.
 
-Pour utiliser la vraie API :
+Pour créer votre propre collection :
 
 1. Créer un compte sur [mockapi.io](https://mockapi.io).
 2. Créer un projet, puis une ressource nommée `candidates`.
@@ -127,7 +126,7 @@ Pour utiliser la vraie API :
 export const MOCKAPI_URL = "https://xxxxx.mockapi.io/api/v1/candidates"
 ```
 
-Dès que l'adresse ne contient plus `VOTRE-ID`, les candidats sont lus avec un `GET`, ajoutés avec un `POST`, modifiés avec un `PUT` et supprimés avec un `DELETE`.
+Les candidats sont lus avec un `GET`, ajoutés avec un `POST`, modifiés avec un `PUT` et supprimés avec un `DELETE`.
 
 ## Les appels API
 
@@ -162,14 +161,14 @@ Le site est statique et peut être publié sur GitHub Pages :
 
 1. Pousser le projet sur GitHub.
 2. Aller dans **Settings → Pages**.
-3. Choisir la branche `main` (ou `dev` si c'est celle qui est publiée) et le dossier `/ (root)`.
-4. Le site est disponible sur `https://pinkjaguar007.github.io/brief-5/`.
+3. Choisir la branche `develop` et le dossier `/ (root)`.
+4. Le site est disponible sur `https://pinkjaguar007.github.io/brief-5-devscope/`.
 
 ## Tests manuels de la version 2
 
 1. Ouvrir un profil, vérifier le chargement, puis recharger la page : le message de cache doit apparaître et aucune requête GitHub ne doit partir.
 2. Rechercher un dépôt par nom, puis filtrer par langage, puis les deux ensemble.
-3. Ajouter un candidat, ouvrir **Modifier**, changer le statut, la note et le commentaire, enregistrer : la carte et les onglets se mettent à jour.
+3. Ajouter un candidat, ouvrir **Modifier**, changer le statut, la note et le commentaire, enregistrer : la carte se met à jour.
 4. Cliquer sur **Supprimer**, annuler la confirmation, puis recommencer et confirmer : la carte et le compteur diminuent.
 5. Couper le réseau pendant un `PUT` ou un `DELETE` : un message d'erreur clair doit apparaître et les boutons doivent redevenir actifs.
 
