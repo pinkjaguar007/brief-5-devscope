@@ -6,8 +6,7 @@ Projet individuel réalisé pendant la formation web de **YouCode Safi**.
 
 ## Liens
 
-- Démo : https://pinkjaguar007.github.io/brief-5/
-- Jira : lien à ajouter
+- Démo : https://pinkjaguar007.github.io/brief-5-devscope/
 
 ## Fonctionnalités
 
@@ -96,7 +95,7 @@ Le site est statique et peut être publié sur GitHub Pages :
 1. Pousser le projet sur GitHub.
 2. Aller dans **Settings → Pages**.
 3. Choisir la branche `main` (ou `dev` si c'est celle qui est publiée) et le dossier `/ (root)`.
-4. Le site est disponible sur `https://pinkjaguar007.github.io/brief-5/`.
+4. Le site est disponible sur `https://pinkjaguar007.github.io/brief-5-devscope/`.
 
 ## Auteur
 
