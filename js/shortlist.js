@@ -381,6 +381,13 @@ editDialog.addEventListener("cancel", function (event) {
     }
 })
 
+// [v2] clic 3la l'backdrop : 9fel l'fenêtre (ila ma kaynch envoi)
+editDialog.addEventListener("click", function (event) {
+    if (event.target === editDialog && !editSave.disabled) {
+        editDialog.close()
+    }
+})
+
 editDialog.addEventListener("close", function () {
     editingId = null
     setFormBusy(false)

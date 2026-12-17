@@ -23,6 +23,10 @@ export function getCachedProfile(username) {
         return null
     }
 
+    if (!entry || typeof entry.savedAt !== "number" || !entry.user || !Array.isArray(entry.repos)) {
+        return null
+    }
+
     if (Date.now() - entry.savedAt >= CACHE_DURATION) {
         localStorage.removeItem(cacheKey(username))
         return null

@@ -7,7 +7,7 @@ Projet individuel réalisé pendant la formation web de **YouCode Safi**.
 ## Liens
 
 - Démo : https://pinkjaguar007.github.io/brief-5-devscope/
-- Jira : lien à ajouter
+- Planification : [JIRA.md](JIRA.md)
 
 ## Versions
 
@@ -41,7 +41,7 @@ git checkout v1.0.0
 - Message quand aucun dépôt ne correspond à la recherche.
 - Message quand le profil vient du cache.
 - Ajout à la shortlist sans doublon, avec un message de confirmation.
-- Chargement, erreur 404, limite GitHub et erreur réseau avec bouton « Réessayer ».
+- Chargement, erreur 404 et limite GitHub avec un message clair ; en cas d'erreur réseau, un bouton « Réessayer » relance les requêtes GitHub.
 
 ### Shortlist (`shortlist.html`)
 
@@ -68,7 +68,7 @@ git checkout v1.0.0
 ## Structure
 
 ```
-brief-5/
+brief-5-devscope/
 ├── index.html          # page Recherche
 ├── profil.html         # page Profil
 ├── shortlist.html      # page Shortlist
@@ -101,7 +101,7 @@ npx serve
 
 ## Configurer MockAPI
 
-L'application utilise une collection MockAPI pour la shortlist.
+L'application utilise une collection MockAPI pour la shortlist. La démo pointe vers ma collection personnelle, qui contient quelques candidats de test : les ajouts et modifications sont donc visibles par tout le monde.
 
 Pour créer votre propre collection :
 
