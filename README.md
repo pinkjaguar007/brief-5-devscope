@@ -4,6 +4,8 @@ Application web pour les recruteurs de DevScope : chercher un développeur sur G
 
 Projet individuel réalisé pendant la formation web de **YouCode Safi**.
 
+![Profil GitHub et dépôts dans DevScope](screenshot.png)
+
 ## Liens
 
 - Démo : https://pinkjaguar007.github.io/brief-5-devscope/
