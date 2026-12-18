@@ -2,7 +2,7 @@
 
 Application web pour les recruteurs de DevScope : chercher un développeur sur GitHub, voir son profil et ses dépôts, puis garder une shortlist de candidats dans une API REST.
 
-Projet individuel réalisé pendant la formation web de **YouCode Safi**.
+Projet individuel réalisé pendant ma formation en développement web.
 
 ![Profil GitHub et dépôts dans DevScope](screenshot.png)
 
@@ -176,6 +176,6 @@ Le site est statique et peut être publié sur GitHub Pages :
 
 ## Auteur
 
-**Younes Wardi** — YouCode Safi
+**Younes Wardi**
 
 GitHub : [@pinkjaguar007](https://github.com/pinkjaguar007)
